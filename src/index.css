@@ -1,6 +1,11 @@
 @import "tailwindcss";
+@import "flowbite-react/plugin/tailwindcss";
+@source "../.flowbite-react/class-list.json";
 main {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+.contain {
+  @apply w-full py-[80px] px-[40px] md:px-[50px] lg:px-[80px] xl:px-[300px];
 }

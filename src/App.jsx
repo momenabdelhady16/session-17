@@ -1,19 +1,15 @@
-import Hero from "./components/sections/Hero/HeroSection";
 import Nav from "./components/Nav/Nav";
-import PlanSection from "./components/sections/plans/PlanSection";
-import WhoSection from "./components/sections/WhoWeAre/WhoSection";
-import Support from "./components/sections/Support/SupportSection";
-import Os from "./components/sections/OSs/OSSection";
-
+import { Routes, Route } from "react-router";
+import Landing from "./pages/Landing";
 export default function App() {
   return (
-    <main className="">
+    <>
       <Nav />
-      <Hero />
-      <PlanSection />
-      <WhoSection />
-      <Support />
-      <Os />
-    </main>
+      <Routes>
+        <Route path="/" element={<h1>hello home</h1>} />
+        <Route path="/landing" element={<Landing />} />
+        <Route path="/contact" element={<h1>Contact Page is empty!</h1>} />
+      </Routes>
+    </>
   );
 }
