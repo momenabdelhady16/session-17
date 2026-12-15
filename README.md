@@ -1,22 +1,42 @@
-# session-16 — Hosting Landing Page
+# session-17 — Hosting Landing Page
 
-A responsive web-hosting landing page built with **React 19**, **Vite** and **Tailwind CSS v4**. It is a recreation of a Nicepage "hosting" template, split into small reusable components.
+A responsive web-hosting landing page built with **React 19**, **Vite**, **Tailwind CSS v4** and **Flowbite React**. It is a recreation of a Nicepage "hosting" template, split into small reusable components, with client-side routing, scroll-reveal animations and a testimonials slider.
 
-## Sections
+> This project started as `session-16`. `package.json`, `package-lock.json` and `index.html` still carry the old name (see [Known issues](#known-issues--todo)).
+
+## Pages and routes
+
+Routing is handled by React Router (`BrowserRouter` in `main.jsx`, `<Routes>` in `App.jsx`). The `Nav` is rendered above every route.
+
+| Route | Content | Status |
+|---|---|---|
+| `/` | `<h1>hello home</h1>` | Placeholder |
+| `/landing` | `Landing` page (all sections below) | Done |
+| `/contact` | `<h1>Contact Page is empty!</h1>` | Placeholder |
+| `/about`, `/our-team` | Linked from the "Pages" dropdown | **No route yet** |
+
+## Landing page sections
+
+`src/pages/Landing.jsx` renders these inside a `<main className="overflow-hidden">` (the overflow clip hides the slide-in animations from causing horizontal scroll):
 
 | Order | Section | Component |
 |---|---|---|
-| 1 | Navigation bar | `Nav` |
-| 2 | Hero (headline, CTA, price, preview image) | `HeroSection` |
-| 3 | "Pick your perfect web hosting plan" (4 feature cards) | `PlanSection` + `PlanCard` |
-| 4 | "Who We Are" / "20+ Years Experience" (two-column banner) | `WhoSection` + `IntroBox` |
-| 5 | "24/7/365 Support" | `SupportSection` |
-| 6 | "Free OS Setup for Dedicated Servers" (6 distro logos) | `OSSection` + `DestIcons` |
+| 1 | Hero (headline, CTA, price, preview image) | `HeroSection` |
+| 2 | "Pick your perfect web hosting plan" (4 feature cards) | `PlanSection` + `PlanCard` |
+| 3 | "Who We Are" / "20+ Years Experience" (two-column banner) | `WhoSection` |
+| 4 | "24/7/365 Support" | `SupportSection` |
+| 5 | "Free OS Setup for Dedicated Servers" (6 distro logos) | `OSSection` + `DestIcons` |
+| 6 | "What People Say?" (testimonials slider) | `WhatPeople` + `WhatCard` |
+| 7 | Hosting prices, "Free $100 Trial Bonus" text and sign-up form | `HostingSection` + `HostCard` |
 
 ## Tech stack
 
-- React 19 + Vite
-- Tailwind CSS v4 (via `@tailwindcss/vite`, configured with `@import "tailwindcss"` in `src/index.css`)
+- React 19 + Vite 8
+- Tailwind CSS v4 (via `@tailwindcss/vite`, `@import "tailwindcss"` in `src/index.css`)
+- [Flowbite React](https://flowbite-react.com) 0.12 for the navbar, dropdown and cards (`flowbite` + `flowbite-react`, with the `flowbite-react/plugin/vite` plugin)
+- React Router 8 (`react-router`) for routing and `NavLink` active states
+- Motion 15 (`motion/react`) for scroll-reveal animations
+- Swiper 14 (`swiper/react`) for the testimonials slider
 - Font Awesome (`@fortawesome/react-fontawesome` with the free solid/regular/brands packages)
 - ESLint 10 with the React Hooks and React Refresh plugins
 
@@ -30,33 +50,85 @@ npm run preview   # preview the production build
 npm run lint      # run ESLint
 ```
 
+`npm run lint` passes cleanly and `npm run build` succeeds. The build prints a chunk-size warning (main JS chunk is about 708 kB, ~229 kB gzipped).
+
 ## Project structure
 
 ```
+.flowbite-react/
+  config.json                   # Flowbite React config (dark mode on, components path)
+  init.tsx                      # auto-generated, do not edit
+  class-list.json               # auto-generated at dev/build, git-ignored
 public/
   favicon.svg
-  icons.svg
+  icons.svg                     # unused Vite template leftover
 src/
-  main.jsx                      # entry point
-  App.jsx                       # page layout: Nav, Hero, Plans, Who, Support, OS
-  index.css                     # Tailwind import
-  App.css                       # leftover Vite template styles (unused)
-  assets/                       # plan icons + team image
+  main.jsx                      # entry point: StrictMode + BrowserRouter
+  App.jsx                       # Nav + <Routes>
+  index.css                     # Tailwind + Flowbite imports, `.contain` utility
+  pages/
+    Landing.jsx                 # composes the 7 landing sections
+  assets/                       # plan icons, hosting icons, team image
   components/
     Nav/Nav.jsx
-    GetStartedBtn/GetStartedBtn.jsx
-    IntroBox/IntroBox.jsx
-    PlanCard/PlanCard.jsx
-    Icons/DestIcons.jsx         # Debian, Ubuntu, CentOS, Red Hat, AlmaLinux, Fedora
-    sections/
-      Hero/HeroSection.jsx
-      plans/PlanSection.jsx
-      WhoWeAre/WhoSection.jsx
-      Support/SupportSection.jsx
-      OSs/OSSection.jsx
+    shared/
+      Reveal.jsx                # scroll-reveal animation wrapper
+    landingComponents/
+      HeroSection.jsx
+      PlanSection.jsx
+      WhoSection.jsx
+      SupportSection.jsx
+      OSSection.jsx
+      WhatPeople.jsx
+      HostingSection.jsx
+      utils/
+        GetStartedBtn/GetStartedBtn.jsx
+        PlanCard/PlanCard.jsx
+        WhatCard/WhatCard.jsx
+        HostCard.jsx
+        Icons/DestIcons.jsx     # Debian, Ubuntu, CentOS, Red Hat, AlmaLinux, Fedora
 ```
 
+## Styling setup
+
+`src/index.css` does three things:
+
+- `@import "tailwindcss"` and `@import "flowbite-react/plugin/tailwindcss"` load Tailwind and the Flowbite theme.
+- `@source "../.flowbite-react/class-list.json"` tells Tailwind to also generate the classes Flowbite's components use. The file is regenerated by the Flowbite Vite plugin, so do not commit it.
+- `.contain` is the shared section wrapper: `w-full py-[80px] px-[40px] md:px-[50px] lg:px-[80px] xl:px-[300px]`. Most sections use it, and `Nav` repeats the same horizontal padding values so the logo lines up with the content.
+
 ## Key components
+
+### `Nav`
+
+Built with Flowbite's `Navbar`, `NavbarBrand`, `NavbarToggle`, `NavbarCollapse` and `Dropdown`.
+
+- Links: **Home** (`/`), **Pages** dropdown (About `/about`, Landing `/landing`, Our Team `/our-team`, opens on hover) and **Contact** (`/contact`).
+- Home and Contact are React Router `NavLink`s; the active one gets an amber underline (`navLinkClass`).
+- On mobile the links collapse behind the toggle button into a gray panel (custom `list` theme on `NavbarCollapse`).
+- The logo is loaded from `assets.nicepagecdn.com`.
+
+### `Reveal` (`components/shared/Reveal.jsx`)
+
+A small wrapper around `motion.div` that animates its children into view when they scroll on screen (`whileInView`, `amount: 0.2`). It is used in almost every section.
+
+| Prop | Default | Purpose |
+|---|---|---|
+| `direction` | `"up"` | Direction of travel: `up`, `down`, `left`, `right`, or `none` (no slide) |
+| `distance` | `200` | Start offset in px |
+| `delay` | `0` | Delay in seconds |
+| `duration` | `1` | Duration in seconds |
+| `scale` | `1` | Starting scale (e.g. `0.5` for a zoom-in) |
+| `opacity` | `0` | Starting opacity (use `1` for a pure zoom or slide) |
+| `className` | `""` | Classes for the wrapper `div` (layout classes go here) |
+
+```jsx
+<Reveal direction="left" delay={1} className="w-full lg:w-[50%]">
+  <img src={team} alt="team" />
+</Reveal>
+```
+
+The animation replays every time the element re-enters the viewport (`once: false`). Because the wrapper is a `div`, layout classes that used to sit on a section's own element are now passed through `className`.
 
 ### `GetStartedBtn`
 
@@ -80,32 +152,78 @@ One button component that holds only the shared classes (`cursor-pointer w-fit h
 
 ### `PlanCard`
 
-Props: `title`, `imgSrc`, `description`. Rendered four times from the `PlansDetails` array in `PlanSection`, where the images are imported from `src/assets`.
+Props: `title`, `imgSrc`, `description`. Rendered four times from the `PlansDetails` array in `PlanSection`, where the images are imported from `src/assets`. The row is wrapped in a `Reveal`.
 
-### `IntroBox`
+### `WhoSection`
 
-Props: `head`, `para`, `style`. A heading, a paragraph and a white `GetStartedBtn`. The layout classes are passed in through `style`, which is how `WhoSection` makes the first box an amber half-width overlay on desktop.
+A two-column banner: an amber "Who We Are" block (slides down, rounded on the inner edge) next to a transparent "20+ Years Experience" block over an indigo-to-blue gradient. It stacks on mobile and splits 50/50 from `md`. Both blocks are written out inline, each with a white `GetStartedBtn`. The old `IntroBox` component was removed in the restructure.
+
+### `WhatPeople` and `WhatCard`
+
+A testimonials slider using Swiper. The six reviews live in a `reviews` array in `WhatPeople`; each slide renders a `WhatCard` (`p` for the text, `author` for the name). The slider shows 1 slide on mobile, 2 from 768px and 3 from 1024px. The previous/next buttons are custom: the Swiper instance is stored with `onSwiper={setSwiper}` and the buttons call `swiper.slidePrev()` / `swiper.slideNext()`.
+
+### `HostingSection` and `HostCard`
+
+Four price cards (Web, WordPress, VPS, Dedicated hosting) from a `cardsData` array, rendered as Flowbite `Card`s inside `Reveal` wrappers in a 1 / 2 / 4 column grid. Below them sits the "Launch Now & Get a Free $100 Trial Bonus" text and a Name / Email / Submit form on the blue background. The form is visual only: it has no state, `name` attributes or submit handler yet.
 
 ### `DestIcons`
 
-Six inline SVG components with fixed brand colors. They have no `width`/`height`, so they fill their container: size them from the parent. `CentOSIcon` is a simplified SVG approximation of the logo.
+Six inline SVG components with fixed brand colors. They have no `width`/`height` of their own (each sets `w-[50px]` on the `<svg>`), so they size from the viewBox and the class. `CentOSIcon` is a simplified SVG approximation of the logo.
 
 ## Responsive behavior
 
-- Horizontal page padding steps up with the breakpoint: `40px` → `md:50px` → `lg:80px` → `xl:300px`.
+- Horizontal page padding steps up with the breakpoint: `40px` → `md:50px` → `lg:80px` → `xl:300px` (via `.contain` and the `Nav`).
 - Font sizes use `clamp()` so headings scale smoothly.
-- Plan cards: one column on mobile, two on `md`, four on `xl`.
+- Plan cards: one column on mobile, two on `md`, a single row of four from `lg`.
 - "Who We Are" stacks on mobile and becomes a two-column layout from `md`.
+- OS logos: stacked on mobile, three per row from `md`.
+- Hosting cards: 1 column → 2 on `md` → 4 on `lg`. The form fields sit in a row from `md`.
+- Testimonials: 1 → 2 (`768px`) → 3 (`1024px`) slides.
+- The navbar collapses behind a toggle below `md`.
+
+## What changed since session-16
+
+- **Routing**: added React Router with `BrowserRouter`, `Routes`, and `NavLink` active states. The landing sections moved out of `App.jsx` into `pages/Landing.jsx`, and `App.jsx` now only renders `Nav` plus the routes.
+- **New sections**: "What People Say?" (Swiper slider) and the hosting prices / sign-up form section.
+- **Nav rebuilt with Flowbite React**: responsive collapse, toggle button and the "Pages" dropdown (the old TODO is done).
+- **Animations**: new shared `Reveal` component using Motion, applied across the page.
+- **Restructure**: `components/sections/*` became `components/landingComponents/*`, and the reusable pieces moved into `landingComponents/utils/` (`GetStartedBtn`, `PlanCard`, `DestIcons`, plus the new `WhatCard` and `HostCard`). `IntroBox` was removed, and the repeated section padding became the `.contain` utility in `index.css`.
+- **Cleanup**: `App.css` was deleted, and the "Startinng" typo in `HeroSection` is fixed.
+- **New dependencies**: `flowbite`, `flowbite-react`, `motion`, `react-router`, `swiper`. `vite.config.js` now also loads the Flowbite plugin, and a `.flowbite-react/` folder was added.
+- **New assets**: `web.png`, `wordpress.png`, `vps.png`, `dedicated.png` for the hosting cards.
 
 ## Known issues / TODO
 
-- `src/assets/team-4-min.png` is about 4.8 MB. Compress it or convert it to WebP.
-- `PlanCard` has a leftover `console.log(imgSrc)`.
-- `Nav`: the "Pages" link should become a dropdown (about, landing, our team). The three links are also repeated and could be mapped from an array.
-- Typo in `HeroSection`: "Startinng at only".
-- "Image from Freepik" links point to `#`.
-- `GetStartedBtn` does not accept `onClick`, `className` or other native button props yet.
-- `src/App.css` and `public/icons.svg` are unused Vite template leftovers.
-- `index.html` title is still `session-16`.
+**Routing and content**
+- `/about` and `/our-team` are linked in the "Pages" dropdown but have no routes (nothing renders, and React Router logs a "no routes matched" warning). There is also no catch-all 404 route.
+- `/` and `/contact` are placeholders.
+- The "Pages" dropdown trigger does not get the active underline when `/landing` is open.
+
+**Performance and assets**
+- `src/assets/team-4-min.png` is about 4.8 MB (it is the biggest file in the build). Compress it or convert it to WebP.
 - `Nav` and `HeroSection` load images from `assets.nicepagecdn.com`; download them locally so the page does not depend on that host.
-- `OSSection` repeats the same block six times and could map over an array of `{ name, Icon }`.
+- The main JS chunk is about 708 kB. Consider lazy-loading routes with `React.lazy` / dynamic `import()`.
+
+**Components**
+- `PlanCard` has a leftover `console.log(imgSrc)`.
+- `GetStartedBtn` does not accept `onClick`, `className` or other native button props yet.
+- `WhoSection` repeats the same block twice (the old `IntroBox` idea could come back, or map over an array). `OSSection` repeats the same block six times and could map over an array of `{ name, Icon }`.
+- `HostingSection` form: no state, no `name` attributes, no `onSubmit` (submitting reloads the page).
+- `HostCard` prints `$4.6/mo*` for the WordPress plan; format prices with `price.toFixed(2)`. The arrow icon has `hover:-translate-y-1` but no transition, and it is not a link or button.
+- `WhatPeople` imports `swiper/css/navigation` without using Swiper's Navigation module (the buttons are custom), so that import can be removed. All six reviews use the same placeholder text.
+- `WhatPeople` sets both `contain` and `p-14` on the section; `.contain` is plain CSS, so it most likely overrides `p-14`. Keep only one.
+- Typo in `SupportSection`: `shink-0` should be `shrink-0`.
+- Default export names do not match the files (`HeroSection.jsx` exports `Hero`, `SupportSection.jsx` exports `Support`, `OSSection.jsx` exports `Os`), and `landingComponents/utils/` holds real components, not just helpers.
+- `Nav` links are written by hand and could be mapped from an array.
+
+**Accessibility and semantics**
+- `HostingSection` uses an `<h1>` (the page already has one in the hero) and repeats the "Pick your perfect web hosting plan" heading from `PlanSection`. Use `<h2>` and a different title.
+- The `OSSection` headings are plain `Reveal` divs instead of `h2`/`p` elements.
+- "Image from Freepik" links in `HeroSection` and `SupportSection` point to `#`.
+
+**Theming**
+- Flowbite is configured with `"dark": true` and Tailwind v4's `dark:` variant follows the OS color scheme, so Flowbite components (`Navbar`, `Card`, `Dropdown`) can switch to dark styling on devices in dark mode while the rest of the page stays light. Test it, and either design for dark mode or disable it.
+
+**Housekeeping**
+- `package.json`, `package-lock.json` and the `index.html` `<title>` are still `session-16`.
+- `public/icons.svg` is an unused Vite template leftover.
